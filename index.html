@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spokes AI Agents | Knowledge26 Lab</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: #061525;
+      color: #e8f4f8;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+    .header-img, .footer-img {
+      width: 100%;
+      display: block;
+      flex-shrink: 0;
+    }
+    .game-card {
+      background: rgba(10,31,51,0.85);
+      border: 1px solid rgba(98,216,78,0.15);
+      border-radius: 12px;
+      backdrop-filter: blur(8px);
+      padding: 32px 24px;
+      max-width: 480px;
+      width: 100%;
+      box-shadow: 0 0 20px rgba(98,216,78,0.25);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .game-title {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #62d84e;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+    .question {
+      font-size: 1.2rem;
+      font-weight: 500;
+      color: #e8f4f8;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+    .choices {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      width: 100%;
+      margin-bottom: 20px;
+    }
+    .choice-btn {
+      background: linear-gradient(135deg, #62d84e, #00c7b1);
+      color: #061525;
+      font-weight: 700;
+      border-radius: 10px;
+      padding: 12px 24px;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.1s, box-shadow 0.1s;
+      font-size: 1rem;
+      box-shadow: 0 2px 8px rgba(98,216,78,0.15);
+    }
+    .choice-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 12px #62d84e;
+    }
+    .feedback {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+      color: #00c7b1;
+      min-height: 24px;
+      text-align: center;
+    }
+    .score {
+      font-size: 1rem;
+      color: #7a9bb5;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+    .restart-btn {
+      background: linear-gradient(135deg, #62d84e, #00c7b1);
+      color: #061525;
+      font-weight: 700;
+      border-radius: 10px;
+      padding: 12px 24px;
+      border: none;
+      cursor: pointer;
+      margin-top: 12px;
+      font-size: 1rem;
+      box-shadow: 0 2px 8px rgba(98,216,78,0.15);
+    }
+    .restart-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 12px #62d84e;
+    }
+    @media (max-width: 600px) {
+      .game-card {
+        padding: 16px 8px;
+        max-width: 98vw;
+      }
+      .game-title {
+        font-size: 1.3rem;
+      }
+      .question {
+        font-size: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <img src="https://raw.githubusercontent.com/testmail-ihub/spokes-ai-assets/main/header-banner.jpg" class="header-img" alt="Header" style="min-height:140px; background:#061525;" />
+  <div style="flex:1; display:flex; align-items:center; justify-content:center; padding:40px 20px;">
+    <div class="game-card">
+      <div class="game-title">ServiceNow Releases Quiz 🧞</div>
+      <div class="score" id="score">Score: 0</div>
+      <div class="question" id="question">Loading question...</div>
+      <div class="choices" id="choices"></div>
+      <div class="feedback" id="feedback"></div>
+      <button class="restart-btn" id="restartBtn" style="display:none;">Restart Quiz</button>
+    </div>
+  </div>
+  <img src="https://raw.githubusercontent.com/testmail-ihub/spokes-ai-assets/main/footer-banner.jpg" class="footer-img" alt="Footer" style="min-height:28px; background:#0a1f33;" />
+  <script>
+    // ServiceNow Releases Quiz Game
+    const questions = [
+      {
+        question: "Which ServiceNow release introduced the Flow Designer?",
+        choices: ["London", "Madrid", "New York", "Orlando"],
+        answer: "London",
+        info: "Flow Designer was introduced in the London release (2018)."
+      },
+      {
+        question: "What is the codename for the ServiceNow release in 2020?",
+        choices: ["Orlando", "Paris", "Quebec", "Rome"],
+        answer: "Paris",
+        info: "Paris was released in September 2020."
+      },
+      {
+        question: "Which release added the Now Mobile app?",
+        choices: ["Madrid", "New York", "Orlando", "Paris"],
+        answer: "New York",
+        info: "Now Mobile app debuted in the New York release (2019)."
+      },
+      {
+        question: "What year was the ServiceNow Rome release launched?",
+        choices: ["2020", "2021", "2022", "2019"],
+        answer: "2021",
+        info: "Rome was released in September 2021."
+      },
+      {
+        question: "Which release introduced Predictive Intelligence?",
+        choices: ["Madrid", "London", "Orlando", "Paris"],
+        answer: "Madrid",
+        info: "Predictive Intelligence was introduced in Madrid (2019)."
+      },
+      {
+        question: "What is the codename for the ServiceNow release in 2022?",
+        choices: ["San Diego", "Tokyo", "Utah", "Vancouver"],
+        answer: "San Diego",
+        info: "San Diego was released in March 2022."
+      },
+      {
+        question: "Which release added the App Engine Studio?",
+        choices: ["Orlando", "Paris", "Quebec", "Rome"],
+        answer: "Quebec",
+        info: "App Engine Studio was introduced in Quebec (2021)."
+      },
+      {
+        question: "What is the codename for the ServiceNow release in 2023?",
+        choices: ["Tokyo", "Utah", "Vancouver", "Washington"],
+        answer: "Utah",
+        info: "Utah was released in March 2023."
+      },
+      {
+        question: "Which release introduced the ServiceNow Store?",
+        choices: ["Geneva", "Helsinki", "Istanbul", "Jakarta"],
+        answer: "Geneva",
+        info: "ServiceNow Store was launched in Geneva (2015)."
+      },
+      {
+        question: "What year was the ServiceNow Vancouver release launched?",
+        choices: ["2022", "2023", "2024", "2025"],
+        answer: "2023",
+        info: "Vancouver was released in September 2023."
+      }
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+    let quizOver = false;
+
+    const questionElem = document.getElementById('question');
+    const choicesElem = document.getElementById('choices');
+    const feedbackElem = document.getElementById('feedback');
+    const scoreElem = document.getElementById('score');
+    const restartBtn = document.getElementById('restartBtn');
+
+    function showQuestion() {
+      if (currentQuestion < questions.length) {
+        const q = questions[currentQuestion];
+        questionElem.textContent = q.question;
+        choicesElem.innerHTML = '';
+        feedbackElem.textContent = '';
+        q.choices.forEach(choice => {
+          const btn = document.createElement('button');
+          btn.className = 'choice-btn';
+          btn.textContent = choice;
+          btn.onclick = () => checkAnswer(choice);
+          choicesElem.appendChild(btn);
+        });
+        scoreElem.textContent = `Score: ${score}`;
+        restartBtn.style.display = 'none';
+      } else {
+        endQuiz();
+      }
+    }
+
+    function checkAnswer(selected) {
+      if (quizOver) return;
+      const q = questions[currentQuestion];
+      if (selected === q.answer) {
+        score++;
+        feedbackElem.textContent = `✅ Correct! ${q.info}`;
+        feedbackElem.style.color = '#62d84e';
+      } else {
+        feedbackElem.textContent = `❌ Incorrect. ${q.info}`;
+        feedbackElem.style.color = '#ff4e4e';
+      }
+      scoreElem.textContent = `Score: ${score}`;
+      currentQuestion++;
+      setTimeout(showQuestion, 1400);
+    }
+
+    function endQuiz() {
+      quizOver = true;
+      questionElem.textContent = 'Quiz Complete!';
+      choicesElem.innerHTML = '';
+      feedbackElem.textContent = `Final Score: ${score} / ${questions.length}`;
+      feedbackElem.style.color = '#00c7b1';
+      restartBtn.style.display = 'inline-block';
+    }
+
+    restartBtn.onclick = function() {
+      currentQuestion = 0;
+      score = 0;
+      quizOver = false;
+      showQuestion();
+    };
+
+    // Start the quiz
+    showQuestion();
+  </script>
+</body>
+</html>
