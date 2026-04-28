@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spokes AI Agents | Knowledge26 Lab</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: #061525;
+      color: #e8f4f8;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+    .header-img, .footer-img {
+      width: 100%;
+      display: block;
+      flex-shrink: 0;
+    }
+    .quiz-card {
+      background: rgba(10,31,51,0.85);
+      border: 1px solid rgba(98,216,78,0.15);
+      border-radius: 12px;
+      box-shadow: 0 0 20px rgba(98,216,78,0.10);
+      max-width: 420px;
+      width: 100%;
+      padding: 32px 28px 28px 28px;
+      backdrop-filter: blur(8px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+    }
+    .quiz-title {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #62d84e;
+      margin-bottom: 8px;
+      text-align: center;
+    }
+    .quiz-question {
+      font-size: 1.15rem;
+      font-weight: 500;
+      color: #e8f4f8;
+      text-align: center;
+      margin-bottom: 10px;
+    }
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      width: 100%;
+    }
+    .quiz-option {
+      background: rgba(6,21,37,0.8);
+      border: 1px solid rgba(98,216,78,0.2);
+      color: #e8f4f8;
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s, color 0.2s, transform 0.2s;
+      outline: none;
+      text-align: left;
+    }
+    .quiz-option.selected {
+      border-color: #62d84e;
+      background: rgba(98,216,78,0.08);
+      color: #62d84e;
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 0 10px rgba(98,216,78,0.15);
+    }
+    .quiz-option.correct {
+      border-color: #62d84e;
+      background: rgba(98,216,78,0.18);
+      color: #62d84e;
+    }
+    .quiz-option.incorrect {
+      border-color: #e74c3c;
+      background: rgba(231,76,60,0.12);
+      color: #e74c3c;
+    }
+    .quiz-feedback {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-top: 6px;
+      min-height: 24px;
+      text-align: center;
+    }
+    .quiz-feedback.correct {
+      color: #62d84e;
+    }
+    .quiz-feedback.incorrect {
+      color: #e74c3c;
+    }
+    .quiz-progress {
+      font-size: 0.98rem;
+      color: #7a9bb5;
+      margin-bottom: 2px;
+      text-align: center;
+    }
+    .quiz-score {
+      font-size: 1.1rem;
+      color: #00c7b1;
+      font-weight: 600;
+      margin-top: 8px;
+      text-align: center;
+    }
+    .quiz-btn {
+      background: linear-gradient(135deg, #62d84e, #00c7b1);
+      color: #061525;
+      font-weight: 700;
+      border-radius: 10px;
+      padding: 12px 24px;
+      border: none;
+      cursor: pointer;
+      font-size: 1.08rem;
+      margin-top: 12px;
+      transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 0 20px rgba(98,216,78,0.15);
+    }
+    .quiz-btn:hover {
+      transform: translateY(-2px) scale(1.04);
+      box-shadow: 0 0 24px #62d84e44;
+    }
+    @media (max-width: 600px) {
+      .quiz-card {
+        padding: 18px 6px 18px 6px;
+        max-width: 98vw;
+      }
+      .quiz-title {
+        font-size: 1.3rem;
+      }
+      .quiz-question {
+        font-size: 1rem;
+      }
+      .quiz-btn {
+        font-size: 1rem;
+        padding: 10px 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <img src="https://raw.githubusercontent.com/testmail-ihub/spokes-ai-assets/main/header-banner.jpg" class="header-img" alt="Header" style="min-height:140px; background:#061525;" />
+  <div style="flex:1; display:flex; align-items:center; justify-content:center; padding:40px 20px;">
+    <div class="quiz-card" id="quiz-card">
+      <div class="quiz-title">ServiceNow Release Quiz 🧞</div>
+      <div class="quiz-progress" id="quiz-progress"></div>
+      <div class="quiz-question" id="quiz-question"></div>
+      <div class="quiz-options" id="quiz-options"></div>
+      <div class="quiz-feedback" id="quiz-feedback"></div>
+      <div class="quiz-score" id="quiz-score"></div>
+      <button class="quiz-btn" id="quiz-next-btn" style="display:none;">Next</button>
+      <button class="quiz-btn" id="quiz-restart-btn" style="display:none;">Restart</button>
+    </div>
+  </div>
+  <img src="https://raw.githubusercontent.com/testmail-ihub/spokes-ai-assets/main/footer-banner.jpg" class="footer-img" alt="Footer" style="min-height:28px; background:#0a1f33;" />
+  <script>
+    // ServiceNow Release Quiz Game
+    const quizData = [
+      {
+        question: "Which ServiceNow release was named after a city in California and introduced Flow Designer?",
+        options: ["Istanbul", "Kingston", "London", "Madrid"],
+        answer: 1,
+        explanation: "Kingston (Q1 2018) introduced Flow Designer and IntegrationHub."
+      },
+      {
+        question: "What is the codename for the ServiceNow release that introduced Virtual Agent?",
+        options: ["London", "Madrid", "Orlando", "Paris"],
+        answer: 1,
+        explanation: "Madrid (Q1 2019) introduced Virtual Agent."
+      },
+      {
+        question: "Which release first featured the Now Mobile app?",
+        options: ["Orlando", "Paris", "New York", "Quebec"],
+        answer: 2,
+        explanation: "New York (Q3 2019) introduced the Now Mobile app."
+      },
+      {
+        question: "What is the ServiceNow release codename for Q1 2021?",
+        options: ["Paris", "Quebec", "Rome", "San Diego"],
+        answer: 1,
+        explanation: "Quebec (Q1 2021) was the codename for that release."
+      },
+      {
+        question: "Which release introduced UI Builder for workspace development?",
+        options: ["Orlando", "Paris", "Rome", "San Diego"],
+        answer: 2,
+        explanation: "Rome (Q3 2021) introduced UI Builder for workspace development."
+      },
+      {
+        question: "What is the codename for the ServiceNow release that introduced App Engine Studio?",
+        options: ["San Diego", "Tokyo", "Quebec", "Rome"],
+        answer: 0,
+        explanation: "San Diego (Q1 2022) introduced App Engine Studio."
+      },
+      {
+        question: "Which release was the first to use a city name outside the US?",
+        options: ["Tokyo", "Paris", "London", "Madrid"],
+        answer: 1,
+        explanation: "Paris (Q3 2020) was the first non-US city codename."
+      },
+      {
+        question: "Which release introduced the Next Experience UI?",
+        options: ["San Diego", "Tokyo", "Utah", "Vancouver"],
+        answer: 0,
+        explanation: "San Diego (Q1 2022) introduced the Next Experience UI."
+      },
+      {
+        question: "What is the codename for the ServiceNow release in Q2 2023?",
+        options: ["Tokyo", "Utah", "Vancouver", "Washington"],
+        answer: 2,
+        explanation: "Vancouver (Q2 2023) was the codename for that release."
+      },
+      {
+        question: "Which release introduced AI Search and Generative AI features?",
+        options: ["Utah", "Vancouver", "Washington", "Zurich"],
+        answer: 2,
+        explanation: "Washington (Q1 2024) introduced AI Search and Generative AI."
+      }
+    ];
+    let currentQuestion = 0;
+    let score = 0;
+    let quizOver = false;
+    const quizQuestion = document.getElementById('quiz-question');
+    const quizOptions = document.getElementById('quiz-options');
+    const quizFeedback = document.getElementById('quiz-feedback');
+    const quizScore = document.getElementById('quiz-score');
+    const quizProgress = document.getElementById('quiz-progress');
+    const nextBtn = document.getElementById('quiz-next-btn');
+    const restartBtn = document.getElementById('quiz-restart-btn');
+
+    function showQuestion() {
+      quizOver = false;
+      quizFeedback.textContent = '';
+      quizScore.textContent = `Score: ${score} / ${quizData.length}`;
+      quizProgress.textContent = `Question ${currentQuestion + 1} of ${quizData.length}`;
+      const q = quizData[currentQuestion];
+      quizQuestion.textContent = q.question;
+      quizOptions.innerHTML = '';
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'quiz-option';
+        btn.textContent = opt;
+        btn.tabIndex = 0;
+        btn.onclick = () => selectOption(idx, btn);
+        quizOptions.appendChild(btn);
+      });
+      nextBtn.style.display = 'none';
+      restartBtn.style.display = 'none';
+    }
+
+    function selectOption(idx, btn) {
+      if (quizOver) return;
+      quizOver = true;
+      const q = quizData[currentQuestion];
+      const optionButtons = Array.from(document.getElementsByClassName('quiz-option'));
+      optionButtons.forEach((b, i) => {
+        b.disabled = true;
+        b.classList.remove('selected');
+        if (i === q.answer) {
+          b.classList.add('correct');
+        } else if (i === idx) {
+          b.classList.add('incorrect');
+        }
+      });
+      if (idx === q.answer) {
+        score++;
+        quizFeedback.textContent = 'Correct! ' + q.explanation;
+        quizFeedback.className = 'quiz-feedback correct';
+      } else {
+        quizFeedback.textContent = 'Incorrect. ' + q.explanation;
+        quizFeedback.className = 'quiz-feedback incorrect';
+      }
+      quizScore.textContent = `Score: ${score} / ${quizData.length}`;
+      if (currentQuestion < quizData.length - 1) {
+        nextBtn.style.display = 'inline-block';
+      } else {
+        restartBtn.style.display = 'inline-block';
+        quizFeedback.textContent += `\n\nGame Over! Your final score: ${score} / ${quizData.length}`;
+      }
+    }
+
+    nextBtn.onclick = () => {
+      currentQuestion++;
+      showQuestion();
+    };
+    restartBtn.onclick = () => {
+      currentQuestion = 0;
+      score = 0;
+      showQuestion();
+    };
+    // Keyboard accessibility
+    quizOptions.addEventListener('keydown', function(e) {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
+        e.preventDefault();
+        let focused = document.activeElement;
+        let options = Array.from(quizOptions.children);
+        let idx = options.indexOf(focused);
+        if (idx < options.length - 1) options[idx + 1].focus();
+      } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        let focused = document.activeElement;
+        let options = Array.from(quizOptions.children);
+        let idx = options.indexOf(focused);
+        if (idx > 0) options[idx - 1].focus();
+      } else if (e.key === 'Enter' || e.key === ' ') {
+        if (document.activeElement.classList.contains('quiz-option')) {
+          document.activeElement.click();
+        }
+      }
+    });
+    // Start game
+    showQuestion();
+  </script>
+</body>
+</html>
